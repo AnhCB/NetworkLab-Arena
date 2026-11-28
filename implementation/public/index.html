@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>NetworkLab Arena — CSC 466</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CSC 466 · FALL 2026</p>
+        <h1>NetworkLab <span>Arena</span></h1>
+        <p class="sub">A multiplayer aim trainer for studying network latency and netcode synchronization</p>
+      </div>
+      <div class="header-status">
+        <span class="pill">60 Hz target tick · 1 s history buffer</span>
+        <span id="connection" class="connection"><i></i> Connecting…</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel game-panel">
+        <div class="gamehead">
+          <div><h2>Aim trainer</h2><p class="small">Click the moving target to record a shot</p></div>
+          <span id="gameStatus" class="small">Waiting for server…</span>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="arena" width="900" height="560" aria-label="Multiplayer aim trainer game area"></canvas>
+          <div id="canvasOverlay" class="canvas-overlay">Connecting to the authoritative server…</div>
+        </div>
+        <div class="legend">
+          <span><i class="dot pink"></i>Client aim point</span>
+          <span><i class="dot cyan"></i>Server target</span>
+          <span><i class="dot green"></i>Registered hit</span>
+        </div>
+        <div class="controls">
+          <button id="reset" class="primary">Reset measurements</button>
+          <button id="export">Export shot CSV</button>
+        </div>
+        <div class="stats">
+          <article class="stat"><span class="label">Shots sent</span><strong id="shots">0</strong></article>
+          <article class="stat"><span class="label">Registered hits</span><strong id="hits">0</strong></article>
+          <article class="stat"><span class="label">Mean spatial error Δpx</span><strong id="mean" class="metric">—</strong></article>
+          <article class="stat"><span class="label">Server tick interval</span><strong id="tickInterval" class="metric">—</strong></article>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel">
+          <h2>Experiment controls</h2>
+          <div class="settings">
+            <div class="field">
+              <label for="mode">Netcode mode</label>
+              <select id="mode">
+                <option value="uncompensated">Uncompensated server</option>
+                <option value="rewind">Lag-compensated rewind</option>
+              </select>
+            </div>
+            <div id="modeInfo" class="modeinfo"><strong>Uncompensated:</strong> validate the shot against the server's current target position when the shot arrives.</div>
+            <div class="field">
+              <label for="profile">Network experiment profile</label>
+              <select id="profile">
+                <option value="A">A · Ideal baseline</option>
+                <option value="B" selected>B · Moderate latency &amp; jitter</option>
+                <option value="C">C · Severe 5% packet loss</option>
+              </select>
+            </div>
+            <div id="profileInfo" class="profileinfo">75 ms RTT · ±15 ms jitter · 0% loss. Apply this profile externally with Linux tc/netem.</div>
+            <div class="field">
+              <label for="buffer">Client interpolation buffer <span id="bufferVal">100 ms</span></label>
+              <input id="buffer" type="range" min="0" max="200" step="5" value="100">
+            </div>
+            <p class="small note">The profile selector labels experiment records only. It does not apply network impairment. Use <code>tc/netem</code> on Linux to shape the network.</p>
+          </div>
+        </section>
+
+        <section class="panel events-panel">
+          <div class="section-head"><h2>Latest shot events</h2><span class="small">Last 8</span></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Mode</th><th>Error</th><th>Result</th></tr></thead>
+              <tbody id="shotTable"><tr><td colspan="3" class="empty">No shots yet</td></tr></tbody>
+            </table>
+          </div>
+          <div class="log" id="log" aria-live="polite"><div>[init] NetworkLab Arena client loaded.</div></div>
+        </section>
+
+        <section class="panel diagnostics">
+          <h2>Connection diagnostics</h2>
+          <p id="clock" class="small">Synchronizing client/server clocks…</p>
+          <div class="diagnostic-row"><span>Latest rewind query</span><strong id="query">—</strong></div>
+          <div class="diagnostic-row"><span>Server tick rate (recent)</span><strong id="tickRate">—</strong></div>
+          <div class="diagnostic-row"><span>Rewind history</span><strong>1,000 ms</strong></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>Server-authoritative · WebSocket · 60 Hz target</span>
+      <span>Use separate clients and Linux tc/netem for network experiments</span>
+    </footer>
+  </main>
+  <script src="client.js"></script>
+</body>
+</html>

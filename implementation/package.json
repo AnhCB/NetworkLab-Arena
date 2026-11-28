@@ -1,0 +1,10 @@
+{
+  "name": "networklab-arena",
+  "version": "0.3.0",
+  "private": true,
+  "description": "CSC466 testbed for interpolation, server rewind, packet loss, jitter, and spatial error CDF analysis",
+  "main": "server/server.js",
+  "scripts": {"start": "node server/server.js", "test": "node --test"},
+  "engines": {"node": ">=18"},
+  "dependencies": {"ws": "^8.18.0"}
+}
