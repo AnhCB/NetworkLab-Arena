@@ -1,0 +1,4 @@
+node_modules/
+logs/*.csv
+__pycache__/
+*.png
